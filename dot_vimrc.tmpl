@@ -24,7 +24,8 @@ call plug#begin()
   Plug 'leanprover/lean.vim'
   Plug 'prabirshrestha/asyncomplete.vim'
   Plug 'prabirshrestha/asyncomplete-lsp.vim'
-  Plug 'joom/latex-unicoder.vim'
+  Plug 'vhda/verilog_systemverilog.vim'
+  " Plug 'joom/latex-unicoder.vim'
   " Plug 'ggml-org/llama.vim'
   " Plug 'ycm-core/YouCompleteMe'
 
@@ -38,6 +39,13 @@ let g:PaperColor_Theme_Options = {
         \     }
     \   }
   \ }
+
+" let g:asyncomplete_auto_completeopt = 1
+" let g:asyncomplete_enable_for_all = 1
+" let b:asyncomplete_enable = 1
+" let g:asyncomplete_auto_popup = 1
+" imap <c-space> <Plug>(asyncomplete_force_refresh)
+let g:lsp_async_completion = 0
 
 if executable('lake')
   augroup lsp
@@ -60,7 +68,7 @@ set cindent
 set mouse=a
 set clipboard=unnamed
 set binary
-set noendofline
+" set noendofline
 set exrc
 set cursorline
 set listchars=tab:▸\ ,trail:·,eol:¬,nbsp:_

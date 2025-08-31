@@ -1,7 +1,15 @@
-export PATH=$HOME/bin:$HOME/.local/bin:$PATH
+typeset -U path PATH
+typeset -T LDFLAGS ldflags ' '
+typeset -T CPPFLAGS cppflags ' '
+typeset -T LD_LIBRARY_PATH ld_library_path
+
+path+=($HOME/bin $HOME/.local/bin /usr/local/bin /usr/bin /bin)
 {{- if eq .chezmoi.os "darwin" }}
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
+if [[ -o interactive ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 {{- end }}
 
+export EDITOR='vim'
 export CMAKE_EXPORT_COMPILE_COMMANDS=1
