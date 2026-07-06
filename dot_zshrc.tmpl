@@ -11,8 +11,13 @@ fi
 export ZSH="${HOME}/.oh-my-zsh"
 
 pexec() {
- https_proxy=http://{{ .proxy }} http_proxy=http://{{ .proxy }} all_proxy=socks5://{{ .proxy }} \
-             $@
+ local no_proxy_hosts="localhost,127.0.0.1,::1,.local,*.local,.lan,*.lan,.internal,*.internal,.corp,*.corp,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10"
+
+ HTTPS_PROXY=http://{{ .proxy }} https_proxy=http://{{ .proxy }} \
+ HTTP_PROXY=http://{{ .proxy }} http_proxy=http://{{ .proxy }} \
+ ALL_PROXY=socks5://{{ .proxy }} all_proxy=socks5://{{ .proxy }} \
+ NO_PROXY="${no_proxy_hosts}" no_proxy="${no_proxy_hosts}" \
+             "$@"
 }
 
 # Set name of the theme to load --- if set to "random", it will
@@ -150,3 +155,9 @@ unset __conda_setup
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 {{ end -}}
+
+for file in "${HOME}"/.config/zsh/local.d/*.zsh(N); do
+  source "$file"
+done
+
+[[ ! -f "${HOME}/.zshrc.local" ]] || source "${HOME}/.zshrc.local"
