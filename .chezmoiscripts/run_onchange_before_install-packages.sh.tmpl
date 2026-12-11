@@ -1,23 +1,32 @@
-#!/bin/sh
-
-{{ if eq .chezmoi.os "linux" -}}
-set -eufx
-sudo apt install tmux
-{{ else if eq .chezmoi.os "darwin" -}}
-set -eufo pipefail
-{{ $brews := list
-  "tmux"
-  "coreutils"
-  "autojump" -}}
-{{ $casks := list
-  "font-jetbrains-mono-nerd-font" -}}
-
-brew bundle --file=/dev/stdin <<EOF
-{{ range ($brews | sortAlpha | uniq) -}}
-brew "{{ . }}"
-{{ end -}}
-{{ range ($casks | sortAlpha | uniq) -}}
-cask "{{ . }}"
-{{ end -}}
-EOF
-{{ end -}}
+#!/bin/bash
+# Tools the dotfiles rely on. chezmoi runs this again only when the script changes.
+set -euo pipefail
+{{ if eq .chezmoi.os "darwin" -}}
+for prefix in /opt/homebrew /usr/local; do
+  if [ -x "$prefix/bin/brew" ]; then PATH="$prefix/bin:$PATH"; break; fi
+done
+if ! command -v brew >/dev/null; then
+  echo "Homebrew is missing: install it from https://brew.sh, then run chezmoi apply again." >&2
+  exit 1
+fi
+brew bundle --file=/dev/stdin <<'BREWFILE'
+brew "autojump"
+brew "coreutils"
+brew "git-lfs"
+brew "tmux"
+cask "font-jetbrains-mono-nerd-font"
+BREWFILE
+{{- else if eq .chezmoi.os "linux" }}
+missing=()
+for package in autojump curl git git-lfs perl tmux vim zsh; do
+  status=$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true)
+  [[ $status == *"ok installed" ]] || missing+=("$package")
+done
+if [ "${#missing[@]}" -gt 0 ]; then
+  sudo=()
+  [ "$(id -u)" -eq 0 ] || sudo=(sudo)
+  "${sudo[@]}" apt-get update
+  "${sudo[@]}" apt-get install -y "${missing[@]}"
+fi
+{{- end }}
+git lfs install --skip-repo >/dev/null

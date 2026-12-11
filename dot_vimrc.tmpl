@@ -12,8 +12,6 @@ call plug#begin()
   Plug 'vim-autoformat/vim-autoformat'
   Plug 'prabirshrestha/vim-lsp'
   Plug 'mattn/vim-lsp-settings'
-  Plug 'vim-autoformat/vim-autoformat'
-  Plug 'Vimjas/vint'
   Plug 'NLKNguyen/papercolor-theme'
   Plug 'vim-airline/vim-airline'
   Plug 'vim-airline/vim-airline-themes'
@@ -25,9 +23,6 @@ call plug#begin()
   Plug 'prabirshrestha/asyncomplete.vim'
   Plug 'prabirshrestha/asyncomplete-lsp.vim'
   Plug 'vhda/verilog_systemverilog.vim'
-  " Plug 'joom/latex-unicoder.vim'
-  " Plug 'ggml-org/llama.vim'
-  " Plug 'ycm-core/YouCompleteMe'
 
 call plug#end()
 
@@ -40,11 +35,6 @@ let g:PaperColor_Theme_Options = {
     \   }
   \ }
 
-" let g:asyncomplete_auto_completeopt = 1
-" let g:asyncomplete_enable_for_all = 1
-" let b:asyncomplete_enable = 1
-" let g:asyncomplete_auto_popup = 1
-" imap <c-space> <Plug>(asyncomplete_force_refresh)
 let g:lsp_async_completion = 0
 
 if executable('lake')
@@ -68,7 +58,6 @@ set cindent
 set mouse=a
 set clipboard=unnamed
 set binary
-" set noendofline
 set exrc
 set cursorline
 set listchars=tab:▸\ ,trail:·,eol:¬,nbsp:_
@@ -81,8 +70,12 @@ set pastetoggle=<F12>
 " Theme
 set background=dark
 {{ if .rich -}}
-colorscheme PaperColor
-{{ else }}
+try
+  colorscheme PaperColor
+catch /^Vim\%((\a\+)\)\=:E185/
+  colorscheme evening
+endtry
+{{- else -}}
 colorscheme evening
 {{- end }}
 

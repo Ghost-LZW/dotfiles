@@ -1,15 +1,35 @@
-typeset -U path PATH
+# Managed by chezmoi. Read by every zsh, interactive or not (agents and scripts too).
+# Machine-only additions go in ~/.config/zsh/env.d/*.zsh, not here.
+
+typeset -U path PATH manpath MANPATH
 typeset -T LDFLAGS ldflags ' '
 typeset -T CPPFLAGS cppflags ' '
 typeset -T LD_LIBRARY_PATH ld_library_path
 
-path+=($HOME/bin $HOME/.local/bin /usr/local/bin /usr/bin /bin)
-{{- if eq .chezmoi.os "darwin" }}
+# The user's own bin directories, then Homebrew, then the system. ~/.zlogin calls this
+# again because macOS's /etc/zprofile (path_helper) moves the system directories first.
+dotfiles_path() {
+  local prefix
+  for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew /usr/local; do
+    if [[ -x $prefix/bin/brew ]]; then
+      export HOMEBREW_PREFIX=$prefix
+      path=($prefix/bin $prefix/sbin $path)
+      break
+    fi
+  done
+  path=($HOME/.local/bin $HOME/bin(N/) $HOME/.cargo/bin(N/) $path /usr/local/bin /usr/bin /bin /usr/sbin /sbin)
+}
+dotfiles_path
 
-if [[ -o interactive ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
+export EDITOR=vim
+export CMAKE_EXPORT_COMPILE_COMMANDS=1
+{{- if hasKey . "env" }}
+{{ range $key, $value := .env }}
+export {{ $key }}={{ $value | quote }}
+{{- end }}
 {{- end }}
 
-export EDITOR='vim'
-export CMAKE_EXPORT_COMPILE_COMMANDS=1
+for file in $HOME/.config/zsh/env.d/*.zsh(N); do
+  source "$file"
+done
+unset file

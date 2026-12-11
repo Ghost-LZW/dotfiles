@@ -19,11 +19,6 @@
   url = "https://github.com/ohmyzsh/ohmyzsh.git"
   refreshPeriod = "168h"
 
-[".oh-my-zsh/custom/plugins/chezmoi"]
-  type = "git-repo"
-  url = "https://github.com/mass8326/zsh-chezmoi.git"
-  refreshPeriod = "168h"
-
 [".oh-my-zsh/custom/plugins/zsh-syntax-highlighting"]
   type = "git-repo"
   url = "https://github.com/zsh-users/zsh-syntax-highlighting.git"
@@ -34,21 +29,15 @@
   url = "https://github.com/zsh-users/zsh-autosuggestions.git"
   refreshPeriod = "168h"
 
-[".oh-my-zsh/custom/plugins/gitingore"]
-  type = "git-repo"
-  url = "https://github.com/voronkovich/gitignore.plugin.zsh.git"
-  refreshPeriod = "168h"
-  clone.args = ["--recurse-submodules"]
-
 [".oh-my-zsh/custom/plugins/diff-so-fancy"]
   type = "git-repo"
   url = "https://github.com/so-fancy/diff-so-fancy.git"
   refreshPeriod = "168h"
-
 {{- if eq .shell_theme "powerlevel10k/powerlevel10k" }}
+
 [".oh-my-zsh/custom/themes/powerlevel10k"]
   type = "git-repo"
   url = "https://github.com/romkatv/powerlevel10k.git"
   refreshPeriod = "168h"
   clone.args = ["--depth=1"]
-{{ end -}}
+{{- end }}

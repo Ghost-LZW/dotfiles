@@ -1,23 +1,21 @@
-{{- $email := promptStringOnce . "email" "Email address" -}}
-{{- $name := promptStringOnce . "name" "Name of user" -}}
-{{- $hostname := promptStringOnce . "hostname" "Name of host" -}}
-{{- $shell_theme := promptStringOnce . "shell_theme" "shell theme" "robbyrussell" -}}
-{{- $proxy := promptStringOnce . "proxy" "The proxy for pexec" "127.0.0.1:7897" -}}
-{{- $rich := promptBoolOnce . "rich" "Rich or not" -}}
-{{- $conda := promptBoolOnce . "conda" "Use conda or not" -}}
-{{- $sdkman := promptBoolOnce . "sdkman" "Use sdkman or not" -}}
+{{- /* Asked once per machine; answers stay in ~/.config/chezmoi/chezmoi.toml, never in this repo. */ -}}
+{{- $email := promptStringOnce . "email" "Git email" -}}
+{{- $name := promptStringOnce . "name" "Git name" -}}
+{{- $shell_theme := promptStringOnce . "shell_theme" "oh-my-zsh theme" "robbyrussell" -}}
+{{- $proxy := promptStringOnce . "proxy" "Proxy host:port for pexec (empty for none)" "" -}}
+{{- $rich := promptBoolOnce . "rich" "Install vim plugins" true -}}
 
 [data]
   email = {{ $email | quote }}
   name = {{ $name | quote }}
-  hostname = {{ $hostname | quote }}
   shell_theme = {{ $shell_theme | quote }}
   proxy = {{ $proxy | quote }}
   rich = {{ $rich }}
-  conda = {{ $conda }}
-  sdkman = {{ $sdkman }}
+{{- if hasKey . "env" }}
 
-[diff]
-  {{ if lookPath "diff-so-fancy" -}}
-  pager = "diff-so-fancy | less --tabs=4 -RF"
-  {{- end }}
+# Exported by ~/.zshenv on this machine only, e.g. CLAUDE_CONFIG_DIR = "$HOME/.config/claude".
+[data.env]
+{{- range $key, $value := .env }}
+  {{ $key }} = {{ $value | quote }}
+{{- end }}
+{{- end }}

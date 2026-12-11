@@ -1,0 +1,7 @@
+# Managed by chezmoi. Login shells: put our PATH order back after /etc/zprofile, and on macOS
+# prefer GNU coreutils (installed by the package script) over the BSD ones.
+dotfiles_path
+if [[ -d $HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin ]]; then
+  path=($HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin $path)
+  export MANPATH="$HOMEBREW_PREFIX/opt/coreutils/libexec/gnuman:${MANPATH}"
+fi

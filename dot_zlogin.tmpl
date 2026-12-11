@@ -1,4 +1,0 @@
-{{- if eq .chezmoi.os "darwin" -}}
-path=(/opt/homebrew/opt/coreutils/libexec/gnubin "$path[@]")
-export MANPATH="/opt/homebrew/opt/coreutils/libexec/gnuman:${MANPATH}"
-{{ end -}}

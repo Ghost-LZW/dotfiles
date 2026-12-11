@@ -1,3 +1,5 @@
+{{- $dsf := joinPath .chezmoi.homeDir ".oh-my-zsh/custom/plugins/diff-so-fancy/diff-so-fancy" -}}
+# Managed by chezmoi. Machine-only settings (credential helpers, url rewrites) go in ~/.gitconfig.local.
 [user]
 	name = {{ .name }}
 	email = {{ .email }}
@@ -9,11 +11,11 @@
 [alias]
 	dsf = diff --color
 [pager]
-	dsf = diff-so-fancy | less --tabs=4 -RFXS
+	dsf = {{ $dsf }} | less --tabs=4 -RFXS
 [core]
-	pager = diff-so-fancy | less --tabs=4 -RF
+	pager = {{ $dsf }} | less --tabs=4 -RF
 [interactive]
-	diffFilter = diff-so-fancy --patch
+	diffFilter = {{ $dsf }} --patch
 [color]
 	ui = true
 [color "diff-highlight"]
@@ -29,3 +31,5 @@
 	old = red bold
 	new = green bold
 	whitespace = red reverse
+[include]
+	path = ~/.gitconfig.local
