@@ -2,7 +2,7 @@
 #!/bin/bash
 # Install the vim plugins listed in ~/.vimrc; chezmoi runs this again when the vimrc changes.
 # vimrc: {{ include "dot_vimrc.tmpl" | sha256sum }}
-if ! vim -E -s -u "$HOME/.vimrc" -i NONE +'PlugInstall --sync' +qa >/dev/null 2>&1; then
+if ! vim -N -E -s -u "$HOME/.vimrc" -i NONE +'PlugInstall --sync' +qa >/dev/null 2>&1; then
   echo "vim plugins did not all install; open vim and run :PlugInstall" >&2
 fi
 {{ end -}}
