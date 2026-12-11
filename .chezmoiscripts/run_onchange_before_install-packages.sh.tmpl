@@ -14,8 +14,11 @@ brew "autojump"
 brew "coreutils"
 brew "git-lfs"
 brew "tmux"
-cask "font-jetbrains-mono-nerd-font"
 BREWFILE
+# The terminal font, unless a copy is already installed (the cask refuses to adopt a different one).
+if ! compgen -G "$HOME/Library/Fonts/JetBrainsMono*NerdFont*" >/dev/null; then
+  brew install --cask font-jetbrains-mono-nerd-font
+fi
 {{- else if eq .chezmoi.os "linux" }}
 missing=()
 for package in autojump curl git git-lfs perl tmux vim zsh; do
