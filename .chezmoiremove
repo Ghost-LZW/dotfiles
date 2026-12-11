@@ -1,0 +1,4 @@
+# Plugins earlier versions installed: the external chezmoi plugin would shadow oh-my-zsh's
+# built-in one (and errors where chezmoi is missing); gitingore was misspelled and never loaded.
+.oh-my-zsh/custom/plugins/chezmoi
+.oh-my-zsh/custom/plugins/gitingore
