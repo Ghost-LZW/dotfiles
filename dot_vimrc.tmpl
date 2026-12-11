@@ -23,6 +23,10 @@ call plug#begin()
   Plug 'prabirshrestha/asyncomplete.vim'
   Plug 'prabirshrestha/asyncomplete-lsp.vim'
   Plug 'vhda/verilog_systemverilog.vim'
+  " Machine-only plugins: Plug lines in ~/.vim/plugins.local.vim
+  if filereadable(expand('~/.vim/plugins.local.vim'))
+    source ~/.vim/plugins.local.vim
+  endif
 
 call plug#end()
 

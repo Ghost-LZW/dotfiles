@@ -41,6 +41,7 @@ Things that belong to one machine (secrets, tool installers' lines, extra aliase
 | `~/.config/zsh/env.d/*.zsh` | every zsh (`~/.zshenv`) |
 | `~/.config/zsh/local.d/*.zsh` | interactive zsh (`~/.zshrc`), after oh-my-zsh, so it can override anything |
 | `~/.gitconfig.local` | git (included last by `~/.gitconfig`) |
+| `~/.vim/plugins.local.vim` | vim (`Plug` lines, inside the vim-plug block of `~/.vimrc`) |
 
 When an installer appends to `~/.zshenv`, `~/.zshrc` or `~/.gitconfig`, `chezmoi diff` shows it: move those lines
 into one of these files, then `chezmoi apply`.
