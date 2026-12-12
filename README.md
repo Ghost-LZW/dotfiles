@@ -12,6 +12,9 @@ What it sets up:
 - `pexec CMD...` to run one command through a proxy, when a proxy is configured.
 - git with diff-so-fancy and git-lfs; vim with vim-plug; tmux with [oh-my-tmux](https://github.com/gpakosz/.tmux).
 - The packages these need (Homebrew on macOS, apt on Debian/Ubuntu).
+- An installed Codex CLI kept at the minimum version in `.chezmoiscripts/run_onchange_after_codex-min-version.sh.tmpl`
+  (upgraded the way it was installed: Homebrew cask, npm, or its own updater; never installed where absent). Raise the
+  `$min` line there and the next `chezmoi apply` runs it again.
 
 ## Add a machine
 

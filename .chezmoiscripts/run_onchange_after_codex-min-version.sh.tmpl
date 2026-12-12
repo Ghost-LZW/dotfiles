@@ -1,0 +1,54 @@
+{{- /* Lowest Codex CLI version the machines need. Raise it here: the script's text changes, so chezmoi runs it again on the next apply. */ -}}
+{{- $min := "0.177.1" -}}
+#!/bin/bash
+# Keep an installed Codex CLI at {{ $min }} or newer (first release the ChatGPT backend serves gpt-6.3-astra to).
+# Upgrades the way this machine installed it; never installs Codex where there is none; never fails the apply;
+# never touches ~/.codex/config.toml or auth.json.
+min="{{ $min }}"
+
+command -v codex >/dev/null 2>&1 || exit 0
+have=$(codex --version 2>/dev/null | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1)
+[ -n "$have" ] || { echo "codex: cannot read its version; upgrade it to $min or newer" >&2; exit 0; }
+
+older() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n 1)" = "$1" ]; }
+older "$have" "$min" || exit 0
+
+# Follow the symlinks from the first codex on PATH to the real file.
+path=$(command -v codex)
+n=0
+while [ -L "$path" ] && [ "$n" -lt 20 ]; do
+  link=$(readlink "$path")
+  case "$link" in /*) path=$link ;; *) path="$(dirname "$path")/$link" ;; esac
+  n=$((n + 1))
+done
+
+case "$path" in
+  */Caskroom/codex/*)
+    echo "codex $have is older than $min: brew upgrade --cask codex"
+    brew upgrade --cask codex >/dev/null 2>&1 || true
+    ;;
+  */.codex/packages/standalone/*)
+    echo "codex $have is older than $min: codex update"
+    codex update >/dev/null 2>&1 </dev/null || true
+    ;;
+  */lib/node_modules/@openai/codex/*)
+    prefix=${path%/lib/node_modules/@openai/codex/*}
+    echo "codex $have is older than $min: npm install -g @openai/codex (node in $prefix)"
+    PATH="$prefix/bin:$PATH" npm install -g @openai/codex@latest >/dev/null 2>&1 </dev/null || true
+    ;;
+  */node_modules/@openai/codex/*)
+    dir=${path%/node_modules/@openai/codex/*}
+    echo "codex $have is older than $min: npm install --prefix $dir @openai/codex"
+    npm install --prefix "$dir" @openai/codex@latest >/dev/null 2>&1 </dev/null || true
+    ;;
+  *)
+    echo "codex $have at $path is older than $min and its install method is unknown: upgrade it by hand" >&2
+    exit 0
+    ;;
+esac
+
+now=$(codex --version 2>/dev/null | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1)
+if [ -z "$now" ] || older "$now" "$min"; then
+  echo "codex is still ${now:-unreadable} (need $min): upgrade it by hand, the package source may not have $min yet" >&2
+fi
+exit 0
