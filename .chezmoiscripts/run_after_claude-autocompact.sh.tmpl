@@ -1,0 +1,16 @@
+#!/bin/sh
+# Claude Code auto-compact windows per gateway model, built on this machine from its own gateways' /v1/models
+# (generate.py), written to ~/.local/state/claude-autocompact/windows.json, then merged into its Claude Code
+# settings files (merge.py). Nothing about the models lives in this repository. Runs at every apply; never fails it.
+command -v python3 >/dev/null 2>&1 || { echo "claude autocompact: no python3; settings not updated" >&2; exit 0; }
+dir=$(mktemp -d 2>/dev/null) || exit 0
+trap 'rm -rf "$dir"' EXIT
+cat > "$dir/generate.py" <<'PY'
+{{ include ".claude-autocompact/generate.py" }}
+PY
+cat > "$dir/merge.py" <<'PY'
+{{ include ".claude-autocompact/merge.py" }}
+PY
+python3 "$dir/generate.py" >/dev/null || echo "claude autocompact: table not refreshed; using the last one on this machine" >&2
+python3 "$dir/merge.py" || echo "claude autocompact: failed; settings left as they were" >&2
+exit 0

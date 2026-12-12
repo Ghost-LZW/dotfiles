@@ -15,6 +15,40 @@ What it sets up:
 - An installed Codex CLI kept at the minimum version in `.chezmoiscripts/run_onchange_after_codex-min-version.sh.tmpl`
   (upgraded the way it was installed: Homebrew cask, npm, or its own updater; never installed where absent). Raise the
   `$min` line there and the next `chezmoi apply` runs it again.
+- Claude Code's auto-compact window for each gateway model (see below).
+
+## Claude Code auto-compact windows
+
+Claude Code only knows the context windows of Claude models. For other models served through an Anthropic-style
+gateway it assumes a window, so long sessions can overflow the real one. At every `chezmoi apply`,
+`.chezmoiscripts/run_after_claude-autocompact.sh.tmpl`:
+
+1. runs `.claude-autocompact/generate.py`, which reads `/v1/models` from the gateways this machine already uses (the
+   `ANTHROPIC_BASE_URL` and key in its Claude Code settings files, or `~/.config/claude-autocompact/sources.json`)
+   and writes `~/.local/state/claude-autocompact/windows.json` on this machine only: for every non-Claude model whose
+   window the gateway declares (`max_input_tokens_source` `operator` or `documented`), about 90% of
+   `max_input_tokens`, rounded down to 10k, keyed by the id without `[1m]`, bare and with `anthropic-compat/`. A value
+   in `~/.config/claude-autocompact/measured.json` (`{"<model id>": <tokens>}`) wins. A gateway that cannot be read
+   keeps its previous entries;
+2. runs `.claude-autocompact/merge.py`, which writes those values into every Claude Code settings file on the machine
+   (`~/.claude/settings.json`, `$CLAUDE_CONFIG_DIR/settings.json`, `~/.config/claude/settings.json` and
+   `setting.json`, `~/.claude-ag-settings.json`, `~/.claude-config/settings.json`,
+   `~/.config/astergate/claude/settings.json`, `~/.config/agent-profiles/*.json`, `~/.config/claude-ag/*.json`,
+   `~/.persona/profiles/*/settings.json`). It changes only `autoCompactWindow` under `modelSettings`, keeps other keys,
+   indent, mode and symlinks, keeps a value set lower by hand, lowers one set above the table (a value it wrote itself,
+   recorded in `~/.local/state/claude-autocompact/written.json`, follows the table both ways), and caps values at the
+   file's own `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW`.
+
+Neither step ever fails the apply (they need `python3`). Model names and windows are never committed here. Where
+chezmoi does not run, the same two steps by hand from a checkout: `python3 .claude-autocompact/generate.py && python3
+.claude-autocompact/merge.py [FILE ...]`. Sources for `generate.py` (`--source NAME=SPEC` or `sources.json`):
+`settings:PATH`, `url:URL` with a key from `env:VAR`, `keychain:SERVICE` or `op:op://…`, `file:PATH` (a saved
+`/v1/models` response), or `command:SHELL` (prints the `/v1/models` JSON, e.g. `generate.py --fetch` run where the
+gateway is reachable). Keys are read at run time and never printed or written.
+
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in a session's environment overrides all of this: Claude Code then uses that one
+number for every model and refuses `/autocompact`. `/autocompact` in a session still changes the window for that
+session's model.
 
 ## Add a machine
 
