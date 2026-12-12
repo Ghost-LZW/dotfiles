@@ -12,6 +12,7 @@ fi
 brew bundle --no-upgrade --file=/dev/stdin <<'BREWFILE'
 brew "autojump"
 brew "coreutils"
+brew "gh"
 brew "git-lfs"
 brew "tmux"
 BREWFILE
@@ -21,7 +22,7 @@ if ! compgen -G "$HOME/Library/Fonts/JetBrainsMono*NerdFont*" >/dev/null; then
 fi
 {{- else if eq .chezmoi.os "linux" }}
 missing=()
-for package in autojump curl git git-lfs perl tmux vim zsh; do
+for package in autojump curl gh git git-lfs perl tmux vim zsh; do
   status=$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true)
   [[ $status == *"ok installed" ]] || missing+=("$package")
 done
