@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run independently of gateway discovery and the auto-compact table.
+python3 - --disable-artifacts <<'PY' || echo "claude artifacts: settings update failed" >&2
+{{ include ".claude-autocompact/merge.py" }}
+PY
+exit 0

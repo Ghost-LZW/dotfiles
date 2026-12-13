@@ -17,6 +17,23 @@ What it sets up:
   `$min` line there and the next `chezmoi apply` runs it again.
 - Claude Code's auto-compact window for each gateway model (see below).
 
+## Claude Code Artifacts
+
+Every `chezmoi apply` runs `.chezmoiscripts/run_after_claude-artifacts.sh.tmpl` with Python 3.
+It sets `enableArtifact` to `false` and `env.CLAUDE_CODE_DISABLE_ARTIFACT` to `"1"`, preserving
+other settings and environment variables. It runs offline, independently of auto-compact.
+To run just this step from a checkout, use `python3 .claude-autocompact/merge.py --disable-artifacts`.
+
+Both hooks use the paths listed below. Fixed settings paths accept any JSON object. Under the
+profile globs, an object needs a Claude Code schema, a recognized setting such as `enableArtifact`,
+`modelSettings` or `enabledPlugins`, a `hooks` or `permissions` object, or an `env` object with
+a `CLAUDE_` or `ANTHROPIC_` key or a top-level `model`. Both hooks skip backup, generated and
+expired filenames and profile directories. The Artifacts hook reports malformed JSON and continues.
+
+If no settings are found and Claude Code is on PATH or in a standard install location, the hook
+creates `~/.claude/settings.json` with only those two settings (file mode 0600, new directory 0700).
+It leaves an existing invalid file in place. Without settings or an installation it does nothing.
+
 ## Claude Code auto-compact windows
 
 Claude Code only knows the context windows of Claude models. For other models served through an Anthropic-style
